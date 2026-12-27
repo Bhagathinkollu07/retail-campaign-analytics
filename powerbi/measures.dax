@@ -1,0 +1,31 @@
+// DAX measures for the Power BI report on top of the dw schema.
+// Model: fact_sales -> dim_date / dim_customer / dim_product / dim_campaign (many-to-one, single direction).
+// Mark dim_date as the date table (full_date).
+
+Revenue = SUM ( fact_sales[net_amount] )
+
+Orders = COUNTROWS ( fact_sales )
+
+Avg Order Value = DIVIDE ( [Revenue], [Orders] )
+
+Revenue LY =
+CALCULATE ( [Revenue], SAMEPERIODLASTYEAR ( dim_date[full_date] ) )
+
+Revenue YoY % = DIVIDE ( [Revenue] - [Revenue LY], [Revenue LY] )
+
+Revenue YTD = TOTALYTD ( [Revenue], dim_date[full_date] )
+
+Campaign Revenue =
+CALCULATE ( [Revenue], dim_campaign[campaign_key] > 0 )
+
+Campaign Share % = DIVIDE ( [Campaign Revenue], [Revenue] )
+
+Revenue per Budget $ =
+DIVIDE ( [Campaign Revenue], SUM ( dim_campaign[budget] ) )
+
+Discount % = DIVIDE ( SUM ( fact_sales[discount_amount] ), SUM ( fact_sales[gross_amount] ) )
+
+Active Customers = DISTINCTCOUNT ( fact_sales[customer_key] )
+
+Conversion Rate % =
+DIVIDE ( SUM ( fact_web_sessions[conversions] ), SUM ( fact_web_sessions[sessions] ) )
